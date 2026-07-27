@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import * as api from './api'
+import { savePreferences } from './preferences'
 import {
   mockAtpRankings,
   mockCountryRankings,
@@ -31,6 +32,8 @@ function renderApp(initialPath = '/atp') {
 
 describe('App', () => {
   beforeEach(() => {
+    localStorage.clear()
+    document.documentElement.removeAttribute('data-theme')
     vi.mocked(api.fetchAtpRankings).mockResolvedValue(mockAtpRankings)
     vi.mocked(api.fetchWtaRankings).mockResolvedValue(mockWtaRankings)
     vi.mocked(api.fetchCountryRankings).mockResolvedValue(mockCountryRankings)
@@ -38,11 +41,32 @@ describe('App', () => {
     vi.mocked(api.fetchFinalMatch).mockResolvedValue(mockFinalMatch)
   })
 
-  it('redirects / to ATP rankings', async () => {
+  it('redirects / to ATP rankings by default', async () => {
     renderApp('/')
 
     expect(await screen.findByRole('heading', { name: 'ATP Rankings' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ATP' })).toHaveClass('active')
+  })
+
+  it('redirects / to the user-selected default landing tour', async () => {
+    savePreferences({ theme: 'wimbledon', defaultLanding: 'wta' })
+    renderApp('/')
+
+    expect(await screen.findByRole('heading', { name: 'WTA Rankings' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'WTA' })).toHaveClass('active')
+  })
+
+  it('includes a Settings link in the primary nav', async () => {
+    const user = userEvent.setup()
+    renderApp('/atp')
+
+    await screen.findByRole('heading', { name: 'ATP Rankings' })
+    const settingsLink = screen.getByRole('link', { name: 'Settings' })
+    expect(settingsLink).toHaveAttribute('href', '/settings')
+
+    await user.click(settingsLink)
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(settingsLink).toHaveClass('active')
   })
 
   it('navigates between primary routes', async () => {

@@ -1,5 +1,21 @@
 :root {
-  /* Rich grass-court green system */
+  /* Shared semantic colors (readable under both themes) */
+  --gain: #5ee9a0;
+  --loss: #f07178;
+  --gold: #e0c15a;
+  --silver: #c8cdd2;
+  --bronze: #d4a06a;
+
+  --shadow: 0 24px 56px rgba(0, 0, 0, 0.35);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+
+  /* Wimbledon green (default) */
   --bg: #061510;
   --bg-elevated: #0a2218;
   --surface: rgba(14, 46, 32, 0.78);
@@ -17,20 +33,29 @@
   --accent-deep: #1a8a4a;
   --accent-ink: #083820;
 
-  --gain: #5ee9a0;
-  --loss: #f07178;
-  --gold: #e0c15a;
-  --silver: #c8cdd2;
-  --bronze: #d4a06a;
+  --nav-bg: rgba(6, 21, 16, 0.82);
+  --accent-soft-08: rgba(47, 191, 108, 0.08);
+  --accent-soft-12: rgba(47, 191, 108, 0.12);
+  --accent-glow-22: rgba(47, 191, 108, 0.22);
+  --accent-glow-32: rgba(47, 191, 108, 0.32);
+  --border-faint: rgba(86, 196, 128, 0.1);
+  --border-soft: rgba(86, 196, 128, 0.2);
+  --table-header-bg: rgba(8, 40, 26, 0.55);
+  --accent-focus: rgba(47, 191, 108, 0.7);
+  --accent-shadow: rgba(26, 138, 74, 0.35);
+  --accent-shadow-hover: rgba(26, 138, 74, 0.42);
+  --dot-stroke: rgba(6, 21, 16, 0.85);
+  --highlight-hover: rgba(28, 84, 56, 0.28);
+  --selection-bg: rgba(47, 191, 108, 0.35);
+  --bg-glow-1: rgba(47, 191, 108, 0.22);
+  --bg-glow-2: rgba(26, 138, 74, 0.18);
+  --bg-glow-3: rgba(14, 70, 42, 0.35);
+  --bg-stripe: rgba(86, 196, 128, 0.025);
 
-  --shadow: 0 24px 56px rgba(0, 0, 0, 0.35);
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-
-  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --brand-mark-from: #1f9a55;
+  --brand-mark-to: #0d4a2c;
+  --brand-mark-ring: #b8f0cc;
+  --brand-mark-path: #e8fff0;
 
   color: var(--fg);
   background: var(--bg);
@@ -43,6 +68,50 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+[data-theme='us-open'] {
+  /* US Open–inspired hard-court blue system */
+  --bg: #070d1c;
+  --bg-elevated: #0d1529;
+  --surface: rgba(18, 28, 58, 0.78);
+  --surface-solid: #121c3a;
+  --surface-hover: rgba(40, 80, 160, 0.35);
+  --border: rgba(96, 165, 250, 0.18);
+  --border-strong: rgba(96, 165, 250, 0.32);
+
+  --fg: #eef2fa;
+  --fg-muted: rgba(238, 242, 250, 0.64);
+  --fg-subtle: rgba(238, 242, 250, 0.42);
+
+  --accent: #3b82f6;
+  --accent-bright: #60a5fa;
+  --accent-deep: #1d4ed8;
+  --accent-ink: #0a1a4a;
+
+  --nav-bg: rgba(7, 13, 28, 0.82);
+  --accent-soft-08: rgba(59, 130, 246, 0.08);
+  --accent-soft-12: rgba(59, 130, 246, 0.12);
+  --accent-glow-22: rgba(59, 130, 246, 0.22);
+  --accent-glow-32: rgba(59, 130, 246, 0.32);
+  --border-faint: rgba(96, 165, 250, 0.1);
+  --border-soft: rgba(96, 165, 250, 0.2);
+  --table-header-bg: rgba(10, 24, 56, 0.55);
+  --accent-focus: rgba(59, 130, 246, 0.7);
+  --accent-shadow: rgba(29, 78, 216, 0.35);
+  --accent-shadow-hover: rgba(29, 78, 216, 0.42);
+  --dot-stroke: rgba(7, 13, 28, 0.85);
+  --highlight-hover: rgba(40, 80, 160, 0.28);
+  --selection-bg: rgba(59, 130, 246, 0.35);
+  --bg-glow-1: rgba(59, 130, 246, 0.22);
+  --bg-glow-2: rgba(29, 78, 216, 0.18);
+  --bg-glow-3: rgba(14, 40, 90, 0.35);
+  --bg-stripe: rgba(96, 165, 250, 0.025);
+
+  --brand-mark-from: #2563eb;
+  --brand-mark-to: #0a2a6a;
+  --brand-mark-ring: #b8d4ff;
+  --brand-mark-path: #e8f0ff;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -53,15 +122,15 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 90% 55% at 12% -10%, rgba(47, 191, 108, 0.22), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 95% 8%, rgba(26, 138, 74, 0.18), transparent 50%),
-    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(14, 70, 42, 0.35), transparent 55%),
+    radial-gradient(ellipse 90% 55% at 12% -10%, var(--bg-glow-1), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 95% 8%, var(--bg-glow-2), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, var(--bg-glow-3), transparent 55%),
     repeating-linear-gradient(
       115deg,
       transparent 0,
       transparent 46px,
-      rgba(86, 196, 128, 0.025) 46px,
-      rgba(86, 196, 128, 0.025) 47px
+      var(--bg-stripe) 46px,
+      var(--bg-stripe) 47px
     );
   background-attachment: fixed;
 }
@@ -80,6 +149,6 @@ a {
 }
 
 ::selection {
-  background: rgba(47, 191, 108, 0.35);
+  background: var(--selection-bg);
   color: var(--fg);
 }
