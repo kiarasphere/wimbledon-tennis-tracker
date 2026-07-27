@@ -806,7 +806,7 @@
 
 .highlight-item:hover {
   border-color: var(--border-strong);
-  background: rgba(28, 84, 56, 0.28);
+  background: rgba(40, 80, 160, 0.28);
 }
 
 .highlight-time {
