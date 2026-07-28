@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAtpRankings } from '../api'
 import type { PlayerStanding, PlayerRankingsResponse } from '../api'
 import { ContextHeader } from '../components/ContextHeader'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
+import { SearchBar } from '../components/SearchBar'
 import {
   CountryBadge,
   PointsDelta,
@@ -13,6 +14,7 @@ import {
   StandingsTable,
   type StandingsColumn,
 } from '../components/StandingsTable'
+import { filterPlayerStandings } from '../filterStandings'
 
 const columns: StandingsColumn<PlayerStanding>[] = [
   {
@@ -54,6 +56,8 @@ export function AtpRankings() {
   const [data, setData] = useState<PlayerRankingsResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
 
   const loadRankings = useCallback(async () => {
     setLoading(true)
@@ -74,17 +78,28 @@ export function AtpRankings() {
     void loadRankings()
   }, [loadRankings])
 
+  const filteredStandings = data
+    ? filterPlayerStandings(data.standings, deferredQuery)
+    : []
+  const hasActiveQuery = deferredQuery.trim().length > 0
+
   return (
     <section className="page">
       <ContextHeader title="ATP Rankings" context={data?.context ?? null} />
       {loading ? <LoadingState /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={loadRankings} /> : null}
       {!loading && !error && data ? (
-        <StandingsTable
-          columns={columns}
-          rows={data.standings}
-          rowKey={(row) => row.player_id}
-        />
+        <>
+          <SearchBar value={query} onChange={setQuery} id="atp-player-search" />
+          <StandingsTable
+            columns={columns}
+            rows={filteredStandings}
+            rowKey={(row) => row.player_id}
+            emptyMessage={
+              hasActiveQuery ? 'No players match your search.' : 'No data available yet.'
+            }
+          />
+        </>
       ) : null}
     </section>
   )
