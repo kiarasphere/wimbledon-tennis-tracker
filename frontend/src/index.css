@@ -1,23 +1,23 @@
 :root {
-  /* Rich grass-court green system */
-  --bg: #061510;
-  --bg-elevated: #0a2218;
-  --surface: rgba(14, 46, 32, 0.78);
-  --surface-solid: #0e2e20;
-  --surface-hover: rgba(28, 84, 56, 0.35);
-  --border: rgba(86, 196, 128, 0.18);
-  --border-strong: rgba(86, 196, 128, 0.32);
+  /* US Open blue / white / accent system */
+  --bg: #06101f;
+  --bg-elevated: #0a1830;
+  --surface: rgba(12, 36, 72, 0.78);
+  --surface-solid: #0c2448;
+  --surface-hover: rgba(36, 96, 168, 0.32);
+  --border: rgba(64, 196, 232, 0.2);
+  --border-strong: rgba(64, 196, 232, 0.38);
 
-  --fg: #eef7f1;
-  --fg-muted: rgba(238, 247, 241, 0.64);
-  --fg-subtle: rgba(238, 247, 241, 0.42);
+  --fg: #f4f8fc;
+  --fg-muted: rgba(244, 248, 252, 0.64);
+  --fg-subtle: rgba(244, 248, 252, 0.42);
 
-  --accent: #2fbf6c;
-  --accent-bright: #4fd88a;
-  --accent-deep: #1a8a4a;
-  --accent-ink: #083820;
+  --accent: #00b4e4;
+  --accent-bright: #3dcef5;
+  --accent-deep: #0077b6;
+  --accent-ink: #003d5c;
 
-  --gain: #5ee9a0;
+  --gain: #40e0d0;
   --loss: #f07178;
   --gold: #e0c15a;
   --silver: #c8cdd2;
@@ -53,15 +53,15 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 90% 55% at 12% -10%, rgba(47, 191, 108, 0.22), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 95% 8%, rgba(26, 138, 74, 0.18), transparent 50%),
-    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(14, 70, 42, 0.35), transparent 55%),
+    radial-gradient(ellipse 90% 55% at 12% -10%, rgba(0, 180, 228, 0.22), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 95% 8%, rgba(255, 99, 25, 0.12), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(0, 61, 120, 0.4), transparent 55%),
     repeating-linear-gradient(
       115deg,
       transparent 0,
       transparent 46px,
-      rgba(86, 196, 128, 0.025) 46px,
-      rgba(86, 196, 128, 0.025) 47px
+      rgba(64, 196, 232, 0.03) 46px,
+      rgba(64, 196, 232, 0.03) 47px
     );
   background-attachment: fixed;
 }
@@ -80,6 +80,6 @@ a {
 }
 
 ::selection {
-  background: rgba(47, 191, 108, 0.35);
+  background: rgba(0, 180, 228, 0.35);
   color: var(--fg);
 }
