@@ -1,6 +1,6 @@
 # Tennis Tracker
 
-A tennis rankings and results app with **hardcoded data as of 15 July 2026**. It shows ATP and WTA rankings, country standings, the latest tournament results, player season profiles, and final match statistics. The current data snapshot covers Wimbledon 2026, but the app is tournament-agnostic — pages render whatever tournament the data provides.
+A tennis rankings and results app with **hardcoded data as of 14 September 2026**. It shows ATP and WTA rankings, country standings, the latest tournament results, player season profiles, and final match statistics. The current data snapshot and UI theme cover the US Open 2026, but the app is tournament-agnostic — pages render whatever tournament the data provides.
 
 **Frontend-only:** the UI loads data from `frontend/src/data/snapshot.json`. No backend is required to run or deploy the app (including on Vercel).
 
@@ -55,19 +55,18 @@ Or set the Vercel project **Root Directory** to `frontend` and deploy that folde
 - `/atp` — ATP singles rankings with country flags and ranking point changes
 - `/wta` — WTA singles rankings
 - `/countries` — Country rankings by combined ATP points
-- `/results` — latest tournament results (currently Wimbledon 2026 men's singles draw finishers)
+- `/results` — latest tournament results (currently US Open 2026 men's singles draw finishers)
 - `/players/:playerId` — Player season profile with tournament trajectory
 - `/final` — latest final scoreboard, set scores, match stats, and key moments
 
 ## Data snapshot
 
-All data reflects the tennis landscape as of **15 July 2026**, immediately after Wimbledon:
+All data reflects the tennis landscape as of **14 September 2026**, immediately after the US Open:
 
-- **ATP #1:** Jannik Sinner (13,450 pts) — defended Wimbledon title
-- **ATP #2:** Alexander Zverev (8,480 pts) — Wimbledon runner-up
+- **ATP #1:** Jannik Sinner (13,450 pts) — US Open champion
+- **ATP #2:** Alexander Zverev (8,480 pts) — US Open runner-up
 - **WTA #1:** Aryna Sabalenka (8,550 pts)
-- **Wimbledon women's champion:** Linda Noskova def. Karolina Muchova 6-2, 5-7, 6-3
-- **Wimbledon men's final:** Sinner def. Zverev 6-7(7), 7-6(2), 6-3, 6-4
+- **US Open men's final:** Sinner def. Zverev 6-7(7), 7-6(2), 6-3, 6-4
 
 To refresh the frontend snapshot from the optional backend source:
 

@@ -15,20 +15,20 @@ describe('ContextHeader', () => {
   it('renders season context in the subtitle', () => {
     render(<ContextHeader title="ATP Rankings" context={mockContext} />)
 
-    expect(screen.getByText('2026 Season · After Wimbledon')).toBeInTheDocument()
+    expect(screen.getByText('2026 Season · After US Open')).toBeInTheDocument()
   })
 
   it('uses custom eyebrow and subtitle when provided', () => {
     render(
       <ContextHeader
-        title="Wimbledon Results"
+        title="US Open Results"
         context={mockContext}
         eyebrow="Grand Slam"
-        subtitle="2026 · Wimbledon Men's Singles"
+        subtitle="2026 · US Open Men's Singles"
       />,
     )
 
     expect(screen.getByText('Grand Slam')).toBeInTheDocument()
-    expect(screen.getByText("2026 · Wimbledon Men's Singles")).toBeInTheDocument()
+    expect(screen.getByText("2026 · US Open Men's Singles")).toBeInTheDocument()
   })
 })

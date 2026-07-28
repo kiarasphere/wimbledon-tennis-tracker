@@ -58,10 +58,10 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Country Rankings' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: 'Results' }))
-    expect(await screen.findByRole('heading', { name: 'Wimbledon Results' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'US Open Results' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: 'Final' }))
-    expect(await screen.findByRole('heading', { name: 'Wimbledon 2026 Final' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'US Open 2026 Final' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Final' })).toHaveClass('active')
 
     await user.click(screen.getByRole('link', { name: 'ATP' }))

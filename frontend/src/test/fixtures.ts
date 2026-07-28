@@ -9,14 +9,14 @@ import type {
 
 export const mockContext: SeasonContext = {
   year: 2026,
-  tournament_id: 20260713,
-  tournament_name: 'Wimbledon',
-  tournament_official_name: 'The Championships, Wimbledon',
-  country_name: 'United Kingdom',
-  location: 'London',
-  surface: 'Grass',
-  event_name: 'Post-Wimbledon Rankings',
-  date_start: '2026-07-13',
+  tournament_id: 20260914,
+  tournament_name: 'US Open',
+  tournament_official_name: 'US Open',
+  country_name: 'United States',
+  location: 'New York',
+  surface: 'Hard',
+  event_name: 'Post-US Open Rankings',
+  date_start: '2026-09-14',
 }
 
 export const mockAtpRankings: PlayerRankingsResponse = {
@@ -50,7 +50,7 @@ export const mockAtpRankings: PlayerRankingsResponse = {
 }
 
 export const mockWtaRankings: PlayerRankingsResponse = {
-  context: { ...mockContext, event_name: 'WTA Post-Wimbledon Rankings' },
+  context: { ...mockContext, event_name: 'WTA Post-US Open Rankings' },
   standings: [
     {
       position: 1,
@@ -83,7 +83,7 @@ export const mockCountryRankings: CountryRankingsResponse = {
 }
 
 export const mockLatestResults: TournamentResultsResponse = {
-  context: { ...mockContext, event_name: "Men's Singles", date_start: '2026-07-12' },
+  context: { ...mockContext, event_name: "Men's Singles", date_start: '2026-09-13' },
   results: [
     {
       position: 1,
@@ -130,7 +130,7 @@ export const mockPlayerSeason: PlayerSeasonResponse = {
     titles: 3,
     grand_slams: 1,
     best_result: 'Champion',
-    best_result_tournament: 'Wimbledon',
+    best_result_tournament: 'US Open',
     matches_won: 42,
     matches_lost: 5,
     win_pct: 89.4,
@@ -138,10 +138,10 @@ export const mockPlayerSeason: PlayerSeasonResponse = {
   trajectory: [
     {
       round: 1,
-      tournament_id: 20260701,
-      tournament_name: 'Wimbledon',
-      date_start: '2026-07-12',
-      surface: 'Grass',
+      tournament_id: 20260901,
+      tournament_name: 'US Open',
+      date_start: '2026-09-13',
+      surface: 'Hard',
       ranking_points: 13450,
       ranking_position: 1,
       seed: 1,
@@ -154,10 +154,10 @@ export const mockPlayerSeason: PlayerSeasonResponse = {
 export const mockFinalMatch: FinalMatchResponse = {
   context: mockContext,
   match: {
-    tournament: 'Wimbledon 2026',
-    surface: 'Grass',
-    date: '2026-07-12',
-    venue: 'Centre Court, All England Club',
+    tournament: 'US Open 2026',
+    surface: 'Hard',
+    date: '2026-09-13',
+    venue: 'Arthur Ashe Stadium, Flushing Meadows',
     duration_minutes: 226,
     winner: {
       player_id: 1,

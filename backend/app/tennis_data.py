@@ -1,6 +1,6 @@
-"""Hardcoded tennis data snapshot as of 15 July 2026.
+"""Hardcoded tennis data snapshot as of 14 September 2026.
 
-Data sourced from ATP/WTA rankings (13 July 2026) and Wimbledon 2026 results.
+Data sourced from ATP/WTA rankings (14 September 2026) and US Open 2026 results.
 No live API calls — all values are static.
 """
 
@@ -31,14 +31,14 @@ COUNTRY_COLOURS: dict[str, str] = {
 
 CONTEXT = {
     "year": 2026,
-    "tournament_id": 20260713,
-    "tournament_name": "Wimbledon",
-    "tournament_official_name": "The Championships, Wimbledon",
-    "country_name": "United Kingdom",
-    "location": "London",
-    "surface": "Grass",
-    "event_name": "Post-Wimbledon Rankings",
-    "date_start": "2026-07-13",
+    "tournament_id": 20260914,
+    "tournament_name": "US Open",
+    "tournament_official_name": "US Open",
+    "country_name": "United States",
+    "location": "New York",
+    "surface": "Hard",
+    "event_name": "Post-US Open Rankings",
+    "date_start": "2026-09-14",
 }
 
 ATP_RANKINGS = [
@@ -111,10 +111,10 @@ LATEST_RESULTS = [
 ]
 
 FINAL_MATCH = {
-    "tournament": "Wimbledon 2026",
-    "surface": "Grass",
-    "date": "2026-07-12",
-    "venue": "Centre Court, All England Club",
+    "tournament": "US Open 2026",
+    "surface": "Hard",
+    "date": "2026-09-13",
+    "venue": "Arthur Ashe Stadium, Flushing Meadows",
     "duration_minutes": 226,
     "winner": {
         "player_id": 1,
@@ -160,7 +160,7 @@ PLAYER_SEASONS: dict[int, dict] = {
             "titles": 3,
             "grand_slams": 1,
             "best_result": "Champion",
-            "best_result_tournament": "Wimbledon",
+            "best_result_tournament": "US Open",
             "matches_won": 42,
             "matches_lost": 5,
             "win_pct": 89.4,
@@ -169,7 +169,8 @@ PLAYER_SEASONS: dict[int, dict] = {
             {"round": 1, "tournament_id": 20260101, "tournament_name": "Australian Open", "date_start": "2026-01-26", "surface": "Hard", "ranking_points": 12000, "ranking_position": 1, "seed": 1, "result": "Semifinal", "opponent": "Zverev"},
             {"round": 2, "tournament_id": 20260301, "tournament_name": "Indian Wells", "date_start": "2026-03-05", "surface": "Hard", "ranking_points": 12500, "ranking_position": 1, "seed": 1, "result": "Champion", "opponent": "Alcaraz"},
             {"round": 3, "tournament_id": 20260501, "tournament_name": "French Open", "date_start": "2026-05-25", "surface": "Clay", "ranking_points": 12800, "ranking_position": 1, "seed": 1, "result": "Quarterfinal", "opponent": "Ruud"},
-            {"round": 4, "tournament_id": 20260701, "tournament_name": "Wimbledon", "date_start": "2026-07-12", "surface": "Grass", "ranking_points": 13450, "ranking_position": 1, "seed": 1, "result": "Champion", "opponent": "Zverev"},
+            {"round": 4, "tournament_id": 20260701, "tournament_name": "Wimbledon", "date_start": "2026-07-12", "surface": "Grass", "ranking_points": 13100, "ranking_position": 1, "seed": 1, "result": "Semifinal", "opponent": "Alcaraz"},
+            {"round": 5, "tournament_id": 20260901, "tournament_name": "US Open", "date_start": "2026-09-13", "surface": "Hard", "ranking_points": 13450, "ranking_position": 1, "seed": 1, "result": "Champion", "opponent": "Zverev"},
         ],
     },
     2: {
@@ -178,7 +179,7 @@ PLAYER_SEASONS: dict[int, dict] = {
             "titles": 2,
             "grand_slams": 0,
             "best_result": "Runner-up",
-            "best_result_tournament": "Wimbledon",
+            "best_result_tournament": "US Open",
             "matches_won": 38,
             "matches_lost": 8,
             "win_pct": 82.6,
@@ -186,7 +187,8 @@ PLAYER_SEASONS: dict[int, dict] = {
         "trajectory": [
             {"round": 1, "tournament_id": 20260101, "tournament_name": "Australian Open", "date_start": "2026-01-26", "surface": "Hard", "ranking_points": 6500, "ranking_position": 3, "seed": 3, "result": "Quarterfinal", "opponent": "Medvedev"},
             {"round": 2, "tournament_id": 20260501, "tournament_name": "French Open", "date_start": "2026-05-25", "surface": "Clay", "ranking_points": 7190, "ranking_position": 3, "seed": 2, "result": "Champion", "opponent": "Alcaraz"},
-            {"round": 3, "tournament_id": 20260701, "tournament_name": "Wimbledon", "date_start": "2026-07-12", "surface": "Grass", "ranking_points": 8480, "ranking_position": 2, "seed": 2, "result": "Runner-up", "opponent": "Sinner"},
+            {"round": 3, "tournament_id": 20260701, "tournament_name": "Wimbledon", "date_start": "2026-07-12", "surface": "Grass", "ranking_points": 7800, "ranking_position": 2, "seed": 2, "result": "Quarterfinal", "opponent": "Djokovic"},
+            {"round": 4, "tournament_id": 20260901, "tournament_name": "US Open", "date_start": "2026-09-13", "surface": "Hard", "ranking_points": 8480, "ranking_position": 2, "seed": 2, "result": "Runner-up", "opponent": "Sinner"},
         ],
     },
     7: {
@@ -195,7 +197,7 @@ PLAYER_SEASONS: dict[int, dict] = {
             "titles": 0,
             "grand_slams": 0,
             "best_result": "Semifinal",
-            "best_result_tournament": "Wimbledon",
+            "best_result_tournament": "US Open",
             "matches_won": 28,
             "matches_lost": 6,
             "win_pct": 82.4,
@@ -203,7 +205,8 @@ PLAYER_SEASONS: dict[int, dict] = {
         "trajectory": [
             {"round": 1, "tournament_id": 20260101, "tournament_name": "Australian Open", "date_start": "2026-01-26", "surface": "Hard", "ranking_points": 3800, "ranking_position": 7, "seed": 7, "result": "Quarterfinal", "opponent": "Sinner"},
             {"round": 2, "tournament_id": 20260501, "tournament_name": "French Open", "date_start": "2026-05-25", "surface": "Clay", "ranking_points": 3760, "ranking_position": 7, "seed": 6, "result": "Round of 16", "opponent": "Musetti"},
-            {"round": 3, "tournament_id": 20260701, "tournament_name": "Wimbledon", "date_start": "2026-07-12", "surface": "Grass", "ranking_points": 3760, "ranking_position": 7, "seed": 7, "result": "Semifinal", "opponent": "Sinner"},
+            {"round": 3, "tournament_id": 20260701, "tournament_name": "Wimbledon", "date_start": "2026-07-12", "surface": "Grass", "ranking_points": 3760, "ranking_position": 7, "seed": 7, "result": "Semifinal", "opponent": "Alcaraz"},
+            {"round": 4, "tournament_id": 20260901, "tournament_name": "US Open", "date_start": "2026-09-13", "surface": "Hard", "ranking_points": 3760, "ranking_position": 7, "seed": 7, "result": "Semifinal", "opponent": "Sinner"},
         ],
     },
 }
@@ -218,7 +221,7 @@ def get_atp_rankings() -> dict:
 
 
 def get_wta_rankings() -> dict:
-    wta_context = {**CONTEXT, "event_name": "WTA Post-Wimbledon Rankings"}
+    wta_context = {**CONTEXT, "event_name": "WTA Post-US Open Rankings"}
     return {"context": wta_context, "standings": WTA_RANKINGS}
 
 
@@ -231,7 +234,7 @@ def get_latest_results() -> dict:
     results_context = {
         **CONTEXT,
         "event_name": "Men's Singles",
-        "date_start": "2026-07-12",
+        "date_start": "2026-09-13",
     }
     return {"context": results_context, "results": LATEST_RESULTS}
 

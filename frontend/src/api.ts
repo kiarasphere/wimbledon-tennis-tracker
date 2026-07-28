@@ -1,6 +1,6 @@
 /**
  * Local data access for Tennis Tracker.
- * Snapshot sourced from `backend/app/tennis_data.py` (15 July 2026).
+ * Snapshot sourced from `backend/app/tennis_data.py` (14 September 2026, US Open).
  * No network calls — safe for static Vercel deploys.
  */
 
