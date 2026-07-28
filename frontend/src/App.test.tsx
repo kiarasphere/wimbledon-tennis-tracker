@@ -12,14 +12,18 @@ import {
   mockWtaRankings,
 } from './test/fixtures'
 
-vi.mock('./api', () => ({
-  fetchAtpRankings: vi.fn(),
-  fetchWtaRankings: vi.fn(),
-  fetchCountryRankings: vi.fn(),
-  fetchLatestResults: vi.fn(),
-  fetchFinalMatch: vi.fn(),
-  fetchPlayerSeason: vi.fn(),
-}))
+vi.mock('./api', async () => {
+  const actual = await vi.importActual<typeof import('./api')>('./api')
+  return {
+    ...actual,
+    fetchAtpRankings: vi.fn(),
+    fetchWtaRankings: vi.fn(),
+    fetchCountryRankings: vi.fn(),
+    fetchLatestResults: vi.fn(),
+    fetchFinalMatch: vi.fn(),
+    fetchPlayerSeason: vi.fn(),
+  }
+})
 
 function renderApp(initialPath = '/atp') {
   return render(
@@ -43,6 +47,13 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: 'ATP Rankings' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ATP' })).toHaveClass('active')
+  })
+
+  it('shows global player search in the top nav on primary routes', async () => {
+    renderApp('/results')
+
+    expect(await screen.findByRole('heading', { name: 'Wimbledon Results' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Search players')).toBeInTheDocument()
   })
 
   it('navigates between primary routes', async () => {

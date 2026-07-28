@@ -169,6 +169,14 @@ export interface FetchOptions {
   timeoutMs?: number
 }
 
+export interface SearchablePlayer {
+  player_id: number
+  full_name: string | null
+  name_acronym: string | null
+  country: string | null
+  tour: 'ATP' | 'WTA'
+}
+
 const data = snapshot as {
   atpRankings: PlayerRankingsResponse
   wtaRankings: PlayerRankingsResponse
@@ -178,6 +186,46 @@ const data = snapshot as {
   playerSeasons: Record<string, PlayerSeasonResponse>
   atpPlayerProfiles: Record<string, PlayerProfile>
   context: SeasonContext
+}
+
+let searchablePlayersCache: SearchablePlayer[] | null = null
+
+function toSearchablePlayers(
+  standings: PlayerStanding[],
+  tour: 'ATP' | 'WTA',
+): SearchablePlayer[] {
+  return standings.map((row) => ({
+    player_id: row.player_id,
+    full_name: row.full_name,
+    name_acronym: row.name_acronym,
+    country: row.country,
+    tour,
+  }))
+}
+
+/** One in-memory ATP+WTA player index from the static snapshot (no network). */
+export function getSearchablePlayers(): SearchablePlayer[] {
+  if (searchablePlayersCache) {
+    return searchablePlayersCache
+  }
+
+  const byPlayerId = new Map<number, SearchablePlayer>()
+  for (const player of toSearchablePlayers(data.atpRankings.standings, 'ATP')) {
+    byPlayerId.set(player.player_id, player)
+  }
+  for (const player of toSearchablePlayers(data.wtaRankings.standings, 'WTA')) {
+    if (!byPlayerId.has(player.player_id)) {
+      byPlayerId.set(player.player_id, player)
+    }
+  }
+
+  searchablePlayersCache = Array.from(byPlayerId.values())
+  return searchablePlayersCache
+}
+
+/** Clears the searchable-player index cache (used by tests). */
+export function clearSearchablePlayersCache(): void {
+  searchablePlayersCache = null
 }
 
 function isAbortError(err: unknown): boolean {

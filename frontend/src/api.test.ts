@@ -1,13 +1,19 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
+  clearSearchablePlayersCache,
   fetchAtpRankings,
   fetchFinalMatch,
   fetchPlayerSeason,
   fetchWtaRankings,
+  getSearchablePlayers,
   isAbortError,
 } from './api'
 
 describe('local snapshot data access', () => {
+  afterEach(() => {
+    clearSearchablePlayersCache()
+  })
+
   it('returns ATP rankings from the hardcoded snapshot', async () => {
     const response = await fetchAtpRankings()
     expect(response.standings.length).toBeGreaterThan(0)
@@ -17,6 +23,20 @@ describe('local snapshot data access', () => {
   it('returns WTA rankings from the hardcoded snapshot', async () => {
     const response = await fetchWtaRankings()
     expect(response.standings[0]?.full_name).toBe('Aryna Sabalenka')
+  })
+
+  it('builds a cached searchable player index from ATP and WTA standings', () => {
+    const first = getSearchablePlayers()
+    const second = getSearchablePlayers()
+
+    expect(first.length).toBeGreaterThan(0)
+    expect(second).toBe(first)
+    expect(first.some((player) => player.full_name === 'Jannik Sinner' && player.tour === 'ATP')).toBe(
+      true,
+    )
+    expect(
+      first.some((player) => player.full_name === 'Aryna Sabalenka' && player.tour === 'WTA'),
+    ).toBe(true)
   })
 
   it('returns final match details from the hardcoded snapshot', async () => {
