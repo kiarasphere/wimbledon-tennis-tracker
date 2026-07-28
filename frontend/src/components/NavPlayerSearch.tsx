@@ -96,7 +96,12 @@ export function NavPlayerSearch() {
           aria-autocomplete="list"
           onFocus={() => setOpen(true)}
           onChange={(event) => {
-            setQuery(event.target.value)
+            const next = event.target.value
+            setQuery(next)
+            // Empty query must close the panel immediately (no debounce wait).
+            if (!next.trim()) {
+              setDebouncedQuery('')
+            }
             setOpen(true)
           }}
         />
