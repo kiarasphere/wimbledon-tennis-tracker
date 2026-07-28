@@ -197,6 +197,56 @@ async function resolveLocal<T>(value: T, options?: FetchOptions): Promise<T> {
   return value
 }
 
+/** Synchronous snapshot accessors for client-side search (no network). */
+export function getAtpRankings(): PlayerRankingsResponse {
+  return data.atpRankings
+}
+
+export function getWtaRankings(): PlayerRankingsResponse {
+  return data.wtaRankings
+}
+
+export interface PlayerSearchEntry {
+  player_id: number
+  full_name: string | null
+  name_acronym: string | null
+  country: string | null
+  position: number
+  tour: 'ATP' | 'WTA'
+}
+
+let playerSearchIndex: PlayerSearchEntry[] | null = null
+
+function toSearchEntries(
+  standings: PlayerStanding[],
+  tour: 'ATP' | 'WTA',
+): PlayerSearchEntry[] {
+  return standings.map((row) => ({
+    player_id: row.player_id,
+    full_name: row.full_name,
+    name_acronym: row.name_acronym,
+    country: row.country,
+    position: row.position,
+    tour,
+  }))
+}
+
+/** Shared ATP+WTA player index built once from the local snapshot. */
+export function getPlayerSearchIndex(): PlayerSearchEntry[] {
+  if (!playerSearchIndex) {
+    playerSearchIndex = [
+      ...toSearchEntries(getAtpRankings().standings, 'ATP'),
+      ...toSearchEntries(getWtaRankings().standings, 'WTA'),
+    ]
+  }
+  return playerSearchIndex
+}
+
+/** Clears the shared player search index (used by tests). */
+export function clearPlayerSearchIndex(): void {
+  playerSearchIndex = null
+}
+
 export function fetchAtpRankings(options?: FetchOptions): Promise<PlayerRankingsResponse> {
   return resolveLocal(data.atpRankings, options)
 }
