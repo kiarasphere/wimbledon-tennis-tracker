@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAtpRankings } from '../api'
 import type { PlayerStanding, PlayerRankingsResponse } from '../api'
 import { ContextHeader } from '../components/ContextHeader'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
+import { SearchField } from '../components/SearchField'
+import { filterPlayerStandings } from '../lib/filterPlayerStandings'
 import {
   CountryBadge,
   PointsDelta,
@@ -54,6 +56,8 @@ export function AtpRankings() {
   const [data, setData] = useState<PlayerRankingsResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
 
   const loadRankings = useCallback(async () => {
     setLoading(true)
@@ -74,16 +78,38 @@ export function AtpRankings() {
     void loadRankings()
   }, [loadRankings])
 
+  const filteredStandings = data
+    ? filterPlayerStandings(data.standings, deferredQuery)
+    : []
+
   return (
     <section className="page">
-      <ContextHeader title="ATP Rankings" context={data?.context ?? null} />
+      <ContextHeader
+        title="ATP Rankings"
+        context={data?.context ?? null}
+        actions={
+          !loading && !error && data ? (
+            <SearchField
+              id="atp-rankings-search"
+              value={query}
+              onChange={setQuery}
+              placeholder="Search by name or country…"
+            />
+          ) : null
+        }
+      />
       {loading ? <LoadingState /> : null}
       {!loading && error ? <ErrorState message={error} onRetry={loadRankings} /> : null}
       {!loading && !error && data ? (
         <StandingsTable
           columns={columns}
-          rows={data.standings}
+          rows={filteredStandings}
           rowKey={(row) => row.player_id}
+          emptyMessage={
+            deferredQuery.trim()
+              ? `No players match “${deferredQuery.trim()}”.`
+              : 'No data available yet.'
+          }
         />
       ) : null}
     </section>

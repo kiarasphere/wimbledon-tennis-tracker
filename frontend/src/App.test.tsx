@@ -68,4 +68,32 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'ATP Rankings' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ATP' })).toHaveClass('active')
   })
+
+  it('filters ATP rankings from the search bar', async () => {
+    const user = userEvent.setup()
+    renderApp('/atp')
+
+    await screen.findByText('Jannik Sinner')
+    expect(screen.getByText('Alexander Zverev')).toBeInTheDocument()
+
+    const search = screen.getByRole('searchbox', { name: 'Search rankings' })
+    await user.type(search, 'sinner')
+
+    expect(screen.getByText('Jannik Sinner')).toBeInTheDocument()
+    expect(screen.queryByText('Alexander Zverev')).not.toBeInTheDocument()
+
+    await user.clear(search)
+    expect(screen.getByText('Alexander Zverev')).toBeInTheDocument()
+  })
+
+  it('shows an empty state when the search has no matches', async () => {
+    const user = userEvent.setup()
+    renderApp('/wta')
+
+    await screen.findByText('Aryna Sabalenka')
+    await user.type(screen.getByRole('searchbox', { name: 'Search rankings' }), 'nadal')
+
+    expect(screen.getByText('No players match “nadal”.')).toBeInTheDocument()
+    expect(screen.queryByText('Aryna Sabalenka')).not.toBeInTheDocument()
+  })
 })
