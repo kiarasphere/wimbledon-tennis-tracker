@@ -217,6 +217,71 @@ export function fetchFinalMatch(options?: FetchOptions): Promise<FinalMatchRespo
   return resolveLocal(data.finalMatch, options)
 }
 
+export type PlayerTour = 'ATP' | 'WTA'
+
+export interface PlayerSearchResult {
+  player_id: number
+  full_name: string | null
+  name_acronym: string | null
+  country: string | null
+  photo_url: string | null
+  tour: PlayerTour
+  position: number
+}
+
+function standingToSearchResult(
+  standing: PlayerStanding,
+  tour: PlayerTour,
+): PlayerSearchResult {
+  return {
+    player_id: standing.player_id,
+    full_name: standing.full_name,
+    name_acronym: standing.name_acronym,
+    country: standing.country,
+    photo_url: standing.photo_url,
+    tour,
+    position: standing.position,
+  }
+}
+
+/** Search ATP + WTA standings by name, acronym, or country (local snapshot). */
+export function searchPlayers(
+  query: string,
+  options?: FetchOptions,
+): Promise<PlayerSearchResult[]> {
+  assertNotAborted(options)
+
+  const normalized = query.trim().toLowerCase()
+  if (!normalized) {
+    return resolveLocal([], options)
+  }
+
+  const candidates = [
+    ...data.atpRankings.standings.map((standing) => standingToSearchResult(standing, 'ATP')),
+    ...data.wtaRankings.standings.map((standing) => standingToSearchResult(standing, 'WTA')),
+  ]
+
+  const matches = candidates.filter((player) => {
+    const haystack = [player.full_name, player.name_acronym, player.country]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+    return haystack.includes(normalized)
+  })
+
+  matches.sort((a, b) => {
+    const aName = (a.full_name ?? '').toLowerCase()
+    const bName = (b.full_name ?? '').toLowerCase()
+    const aStarts = aName.startsWith(normalized) ? 0 : 1
+    const bStarts = bName.startsWith(normalized) ? 0 : 1
+    if (aStarts !== bStarts) return aStarts - bStarts
+    if (a.position !== b.position) return a.position - b.position
+    return aName.localeCompare(bName)
+  })
+
+  return resolveLocal(matches, options)
+}
+
 export async function fetchPlayerSeason(
   playerId: number,
   options?: FetchOptions,

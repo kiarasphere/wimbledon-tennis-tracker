@@ -5,6 +5,7 @@ import {
   fetchPlayerSeason,
   fetchWtaRankings,
   isAbortError,
+  searchPlayers,
 } from './api'
 
 describe('local snapshot data access', () => {
@@ -48,5 +49,15 @@ describe('local snapshot data access', () => {
     await expect(fetchPlayerSeason(1, { signal: controller.signal })).rejects.toSatisfy(
       isAbortError,
     )
+  })
+
+  it('searches players across ATP and WTA by name', async () => {
+    const results = await searchPlayers('sab')
+    expect(results.some((player) => player.full_name === 'Aryna Sabalenka')).toBe(true)
+    expect(results.every((player) => player.tour === 'ATP' || player.tour === 'WTA')).toBe(true)
+  })
+
+  it('returns an empty list for blank search queries', async () => {
+    await expect(searchPlayers('   ')).resolves.toEqual([])
   })
 })
