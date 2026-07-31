@@ -51,10 +51,15 @@ describe('local snapshot data access', () => {
     )
   })
 
-  it('searches players across ATP and WTA by name', async () => {
+  it('searches ATP players that have resolvable profiles', async () => {
+    const results = await searchPlayers('sinn')
+    expect(results.some((player) => player.full_name === 'Jannik Sinner')).toBe(true)
+    expect(results.every((player) => player.tour === 'ATP')).toBe(true)
+  })
+
+  it('omits WTA players that have no profile data', async () => {
     const results = await searchPlayers('sab')
-    expect(results.some((player) => player.full_name === 'Aryna Sabalenka')).toBe(true)
-    expect(results.every((player) => player.tour === 'ATP' || player.tour === 'WTA')).toBe(true)
+    expect(results.some((player) => player.full_name === 'Aryna Sabalenka')).toBe(false)
   })
 
   it('returns an empty list for blank search queries', async () => {

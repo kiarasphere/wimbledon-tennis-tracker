@@ -244,7 +244,16 @@ function standingToSearchResult(
   }
 }
 
-/** Search ATP + WTA standings by name, acronym, or country (local snapshot). */
+function hasPlayerProfile(playerId: number): boolean {
+  const key = String(playerId)
+  return key in data.playerSeasons || key in data.atpPlayerProfiles
+}
+
+/**
+ * Search standings by name, acronym, or country (local snapshot).
+ * Only returns players with resolvable profiles — WTA standings are omitted
+ * until season/profile data exists (same constraint as the WTA rankings page).
+ */
 export function searchPlayers(
   query: string,
   options?: FetchOptions,
@@ -259,7 +268,7 @@ export function searchPlayers(
   const candidates = [
     ...data.atpRankings.standings.map((standing) => standingToSearchResult(standing, 'ATP')),
     ...data.wtaRankings.standings.map((standing) => standingToSearchResult(standing, 'WTA')),
-  ]
+  ].filter((player) => hasPlayerProfile(player.player_id))
 
   const matches = candidates.filter((player) => {
     const haystack = [player.full_name, player.name_acronym, player.country]
