@@ -19,6 +19,7 @@ vi.mock('./api', () => ({
   fetchLatestResults: vi.fn(),
   fetchFinalMatch: vi.fn(),
   fetchPlayerSeason: vi.fn(),
+  searchPlayers: vi.fn().mockResolvedValue([]),
 }))
 
 function renderApp(initialPath = '/atp') {
@@ -43,6 +44,7 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: 'ATP Rankings' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ATP' })).toHaveClass('active')
+    expect(screen.getByRole('combobox', { name: 'Search players' })).toBeInTheDocument()
   })
 
   it('navigates between primary routes', async () => {
