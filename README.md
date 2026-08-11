@@ -117,3 +117,61 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
+
+## Datadog instrumentation (backend)
+
+The optional FastAPI backend is instrumented with [`ddtrace`](https://ddtrace.readthedocs.io/) for APM and structured JSON logs under **`service:tennis-tracker`**. Telemetry is intended for Datadog site **US5** (`us5.datadoghq.com`).
+
+**Frontend RUM is not included** — the Vite/React UI is a static snapshot client with no Datadog RUM SDK today; adding RUM would be a separate frontend change (application ID, client token, and bootstrapping in `main.tsx`).
+
+### Required / recommended env vars
+
+Copy `backend/.env.example` and export values before starting the API (never commit real keys):
+
+| Variable | Purpose | Example |
+|---|---|---|
+| `DD_SERVICE` | Unified service name (**must** be `tennis-tracker`) | `tennis-tracker` |
+| `DD_ENV` | Environment tag (`$env` on the dashboard) | `dev` / `staging` / `prod` |
+| `DD_VERSION` | Version tag | `1.0.0` |
+| `DD_SITE` | Datadog site | `us5.datadoghq.com` |
+| `DD_TRACE_ENABLED` | Enable APM patching (default `true`) | `true` |
+| `DD_LOGS_INJECTION` | Correlate logs with traces | `true` |
+| `DD_API_KEY` | Agent install / intake (**secret**) | from Datadog org settings |
+| `DD_APP_KEY` | Optional API/app automations (**secret**) | from Datadog org settings |
+| `DD_AGENT_HOST` | Agent host if not localhost | `127.0.0.1` |
+| `LOG_LEVEL` | Python log level | `INFO` |
+
+### Run locally with a Datadog Agent
+
+1. Install the [Datadog Agent](https://docs.datadoghq.com/agent/) with your API key and **`DD_SITE=us5.datadoghq.com`**.
+2. Enable APM (`apm_config.enabled: true`) and collect container/process stdout logs (JSON lines include `service`, `env`, `status`).
+3. Start the API:
+
+```bash
+cd backend
+export DD_SERVICE=tennis-tracker
+export DD_ENV=dev
+export DD_VERSION=1.0.0
+export DD_SITE=us5.datadoghq.com
+.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+4. Generate traffic (hits + an error log):
+
+```bash
+curl -s http://127.0.0.1:8000/api/health
+curl -s http://127.0.0.1:8000/api/rankings/atp
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/api/players/9999/season
+```
+
+### Verify in Datadog US5
+
+- APM service: [US5 APM](https://us5.datadoghq.com/apm/services) → `tennis-tracker`
+- Metrics (filter `service:tennis-tracker`, `env:*`):
+  - `trace.http.request.hits`
+  - `trace.http.request.errors`
+  - `p95` / `p99` of `trace.http.request`
+- Logs: `service:tennis-tracker status:error`
+- Post-deploy dashboard: [Tennis Tracker — Post-deploy health](https://us5.datadoghq.com/dashboard/ab6-wh5-b5t/tennis-tracker-post-deploy-health)
+
+Span operation names are configured as `http.request` (not the FastAPI default) so those metric names match the dashboard.

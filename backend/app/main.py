@@ -1,3 +1,8 @@
+from app.observability import RequestLoggingMiddleware, init_observability
+
+# Patch FastAPI/Starlette before the app is constructed so APM spans are created.
+init_observability()
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -25,6 +30,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(RequestLoggingMiddleware)
 
 
 @app.get("/api/health", response_model=HealthResponse)
