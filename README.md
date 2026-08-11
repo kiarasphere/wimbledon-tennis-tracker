@@ -118,15 +118,57 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
-## Datadog instrumentation (backend)
+## Datadog instrumentation
 
-The optional FastAPI backend is instrumented with [`ddtrace`](https://ddtrace.readthedocs.io/) for APM and structured JSON logs under **`service:tennis-tracker`**. Telemetry is intended for Datadog site **US5** (`us5.datadoghq.com`).
+Telemetry targets Datadog site **US5** (`us5.datadoghq.com`) under a single service name: **`tennis-tracker`**.
 
-**Frontend RUM is not included** — the Vite/React UI is a static snapshot client with no Datadog RUM SDK today; adding RUM would be a separate frontend change (application ID, client token, and bootstrapping in `main.tsx`).
+| Path | What | Credentials needed |
+|---|---|---|
+| **Frontend (preferred to light up now)** | Browser RUM + browser logs via `@datadog/browser-rum` / `@datadog/browser-logs` | RUM **application id** + **client token** only (no API key / Agent) |
+| **Backend (optional)** | APM traces + JSON logs via `ddtrace` | Datadog **Agent** + **API key** (APM cannot ship without them) |
 
-### Required / recommended env vars
+Do not edit Datadog dashboards from this repo. Never commit secrets — use `.env` files from the examples below.
 
-Copy `backend/.env.example` and export values before starting the API (never commit real keys):
+### Frontend RUM + browser logs (Vite)
+
+Bootstrapped from `frontend/src/main.tsx` → `frontend/src/observability.ts`.
+
+Copy `frontend/.env.example` → `frontend/.env` and set:
+
+| Variable | Purpose | Example |
+|---|---|---|
+| `VITE_DD_APPLICATION_ID` | RUM application id | from US5 → Digital Experience → Applications |
+| `VITE_DD_CLIENT_TOKEN` | Browser client token (**secret**) | from the same RUM app |
+| `VITE_DD_SITE` | Datadog site (default `us5.datadoghq.com`) | `us5.datadoghq.com` |
+| `VITE_DD_SERVICE` | Service name (**must** be `tennis-tracker`) | `tennis-tracker` |
+| `VITE_DD_ENV` | Environment tag | `dev` / `staging` / `prod` |
+| `VITE_DD_VERSION` | Version tag | `1.0.0` |
+| `VITE_DD_SESSION_SAMPLE_RATE` | Optional session sample rate | `100` |
+| `VITE_DD_RUM_ENABLED` | Optional kill switch | `true` |
+
+**Vite note:** env vars are read as static `import.meta.env.VITE_DD_*` member access so Vite inlines them. Do not gate on `typeof process !== 'undefined'`.
+
+```bash
+cd frontend
+cp .env.example .env   # fill VITE_DD_APPLICATION_ID + VITE_DD_CLIENT_TOKEN
+npm install
+npm run dev            # restart after editing .env
+```
+
+Verify in the browser console (no “Datadog RUM skipped…” message):
+
+```js
+window.DD_RUM.getInitConfiguration()  // service should be tennis-tracker
+window.__tennisTrackerReportError('tennis-tracker verification error')
+```
+
+Then in US5: [RUM Explorer](https://us5.datadoghq.com/rum/explorer) and Logs → `service:tennis-tracker` (and `status:error` after the helper). Dashboard: [Tennis Tracker — Post-deploy health](https://us5.datadoghq.com/dashboard/ab6-wh5-b5t/tennis-tracker-post-deploy-health).
+
+### Backend APM + logs (optional FastAPI)
+
+Instrumented with [`ddtrace`](https://ddtrace.readthedocs.io/). Span names are `http.request` so metrics match `trace.http.request.hits` / `.errors` / latency. **Requires a Datadog Agent and API key** — without them, APM panels stay empty even though the code is instrumented.
+
+Copy `backend/.env.example` and export before starting the API:
 
 | Variable | Purpose | Example |
 |---|---|---|
@@ -141,37 +183,10 @@ Copy `backend/.env.example` and export values before starting the API (never com
 | `DD_AGENT_HOST` | Agent host if not localhost | `127.0.0.1` |
 | `LOG_LEVEL` | Python log level | `INFO` |
 
-### Run locally with a Datadog Agent
-
-1. Install the [Datadog Agent](https://docs.datadoghq.com/agent/) with your API key and **`DD_SITE=us5.datadoghq.com`**.
-2. Enable APM (`apm_config.enabled: true`) and collect container/process stdout logs (JSON lines include `service`, `env`, `status`).
-3. Start the API:
-
 ```bash
 cd backend
-export DD_SERVICE=tennis-tracker
-export DD_ENV=dev
-export DD_VERSION=1.0.0
-export DD_SITE=us5.datadoghq.com
+export DD_SERVICE=tennis-tracker DD_ENV=dev DD_VERSION=1.0.0 DD_SITE=us5.datadoghq.com
 .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-4. Generate traffic (hits + an error log):
-
-```bash
 curl -s http://127.0.0.1:8000/api/health
-curl -s http://127.0.0.1:8000/api/rankings/atp
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/api/players/9999/season
 ```
-
-### Verify in Datadog US5
-
-- APM service: [US5 APM](https://us5.datadoghq.com/apm/services) → `tennis-tracker`
-- Metrics (filter `service:tennis-tracker`, `env:*`):
-  - `trace.http.request.hits`
-  - `trace.http.request.errors`
-  - `p95` / `p99` of `trace.http.request`
-- Logs: `service:tennis-tracker status:error`
-- Post-deploy dashboard: [Tennis Tracker — Post-deploy health](https://us5.datadoghq.com/dashboard/ab6-wh5-b5t/tennis-tracker-post-deploy-health)
-
-Span operation names are configured as `http.request` (not the FastAPI default) so those metric names match the dashboard.
