@@ -205,6 +205,7 @@ class HealthResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     status: str
+    data_source: str = "snapshot"
 
 
 DATA_ROUTE_RESPONSE_MODELS: dict[str, type[BaseModel]] = {

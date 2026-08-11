@@ -324,6 +324,11 @@
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source",
+            "default": "snapshot"
           }
         },
         "type": "object",
