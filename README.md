@@ -1,8 +1,10 @@
 # Tennis Tracker
 
-A tennis rankings and results app with **hardcoded data as of 15 July 2026**. It shows ATP and WTA rankings, country standings, the latest tournament results, player season profiles, and final match statistics. The current data snapshot covers Wimbledon 2026, but the app is tournament-agnostic — pages render whatever tournament the data provides.
+A tennis rankings and results app with **season data as of 15 July 2026**. It shows ATP and WTA rankings, country standings, the latest tournament results, player season profiles, and final match statistics. The current data snapshot covers Wimbledon 2026, but the app is tournament-agnostic — pages render whatever tournament the data provides.
 
 **Frontend-only:** the UI loads data from `frontend/src/data/snapshot.json`. No backend is required to run or deploy the app (including on Vercel).
+
+Live refresh from [api-tennis.com](https://api-tennis.com/documentation) is available via a sync script (and an optional FastAPI flag). Default behavior stays on the committed snapshot until you explicitly regenerate it or enable live mode.
 
 ## Stack
 
@@ -69,7 +71,9 @@ All data reflects the tennis landscape as of **15 July 2026**, immediately after
 - **Wimbledon women's champion:** Linda Noskova def. Karolina Muchova 6-2, 5-7, 6-3
 - **Wimbledon men's final:** Sinner def. Zverev 6-7(7), 7-6(2), 6-3, 6-4
 
-To refresh the frontend snapshot from the optional backend source:
+### Refresh from the static backend source
+
+To rebuild `snapshot.json` from the hardcoded Python module (no API key):
 
 ```bash
 cd backend
@@ -107,9 +111,31 @@ print('Wrote', out)
 PY
 ```
 
+### Refresh from api-tennis.com (live sync)
+
+1. Copy `.env.example` to `.env` at the repo root and set your key:
+
+```bash
+cp .env.example .env
+# edit .env — set API_TENNIS_KEY=... (never commit the real key)
+```
+
+2. Run the sync script (rate-limited to 3 req/s and 30 req/min; caches responses):
+
+```bash
+cd backend
+.venv/bin/python scripts/sync_snapshot.py
+```
+
+This overwrites `frontend/src/data/snapshot.json` with mapped live data while preserving the existing response contract. Redeploy the frontend (or commit the updated snapshot) for Vercel to pick it up.
+
+Optional date window overrides: `API_TENNIS_FIXTURE_DATE_START` / `API_TENNIS_FIXTURE_DATE_STOP`.
+
+**History fields:** `position_start` is derived from provider `movement` when present; `points_start` is set equal to current `points` when prior points history is unavailable (fields remain present for the contract).
+
 ## Optional backend
 
-The FastAPI app in `backend/` still exposes the same snapshot over HTTP for local API experiments. It is not required for the UI.
+The FastAPI app in `backend/` still exposes the same shapes over HTTP for local API experiments. It is not required for the UI.
 
 ```bash
 cd backend
@@ -117,3 +143,13 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
+
+By default (`TENNIS_DATA_SOURCE=snapshot`) routes serve the hardcoded module. To make FastAPI call api-tennis.com at runtime (same sync layer as the script):
+
+```bash
+export API_TENNIS_KEY=your_key
+export TENNIS_DATA_SOURCE=live
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+Leave `TENNIS_DATA_SOURCE` unset or `snapshot` unless you intentionally want live upstream calls. Full production cutover should wait for an explicit go-ahead after reviewing a regenerated snapshot.
