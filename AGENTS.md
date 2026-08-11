@@ -10,8 +10,9 @@ Tennis Tracker is a **frontend-only** Vite/React app (`frontend/`, port 5173). D
 - Vercel: root `vercel.json` builds `frontend/` as a static SPA.
 
 ### Data source (important)
-- **No live API.** The UI reads `frontend/src/data/snapshot.json` (15 July 2026 post-Wimbledon rankings and results). No network egress is required.
-- Canonical edit source is still `backend/app/tennis_data.py`; regenerate the frontend snapshot with the script in `README.md` after changes.
+- **Default: static snapshot.** The UI reads `frontend/src/data/snapshot.json` (15 July 2026 post-Wimbledon rankings and results). No network egress is required for normal runs/deploys.
+- Canonical edit source for the committed snapshot remains `backend/app/tennis_data.py`, or regenerate from api-tennis.com via `backend/scripts/sync_snapshot.py` (needs `API_TENNIS_KEY`; see `.env.example` / `README.md`).
+- Optional FastAPI live mode: `TENNIS_DATA_SOURCE=live` uses the same sync layer. Default is `snapshot`.
 
 ### Lint / test / build
 - Frontend lint: `npm run lint` (oxlint) in `frontend/`. Production build check: `npm run build` (`tsc -b && vite build`).
