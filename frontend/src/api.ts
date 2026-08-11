@@ -1,7 +1,11 @@
 /**
- * Local data access for Tennis Tracker.
- * Snapshot sourced from `backend/app/tennis_data.py` (15 July 2026).
- * No network calls — safe for static Vercel deploys.
+ * Tennis Tracker data access.
+ *
+ * - Default (no VITE_API_BASE_URL): read local `snapshot.json` — no network.
+ * - When VITE_API_BASE_URL is set: fetch from FastAPI routes (live path for Vercel).
+ *
+ * All HTTP goes through this module (single gateway). Remote responses are
+ * cached in memory to avoid duplicate requests across navigations.
  */
 
 import snapshot from './data/snapshot.json' with { type: 'json' }
@@ -164,10 +168,17 @@ export interface FinalMatchResponse {
   match: FinalMatch
 }
 
+export interface HealthResponse {
+  status: string
+}
+
 export interface FetchOptions {
   signal?: AbortSignal
   timeoutMs?: number
 }
+
+const DEFAULT_TIMEOUT_MS = 15_000
+const CACHE_TTL_MS = 60_000
 
 const data = snapshot as {
   atpRankings: PlayerRankingsResponse
@@ -178,6 +189,38 @@ const data = snapshot as {
   playerSeasons: Record<string, PlayerSeasonResponse>
   atpPlayerProfiles: Record<string, PlayerProfile>
   context: SeasonContext
+}
+
+type CacheEntry = { expiresAt: number; value: unknown }
+
+const responseCache = new Map<string, CacheEntry>()
+/** Test-only override; null means "use import.meta.env". */
+let apiBaseUrlOverride: string | null | undefined
+
+function normalizeBaseUrl(raw: string | undefined): string {
+  return (raw ?? '').trim().replace(/\/+$/, '')
+}
+
+/** Resolved API origin, or empty string for local snapshot mode. */
+export function getApiBaseUrl(): string {
+  if (apiBaseUrlOverride !== undefined) {
+    return normalizeBaseUrl(apiBaseUrlOverride ?? '')
+  }
+  return normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL)
+}
+
+export function isRemoteApiEnabled(): boolean {
+  return getApiBaseUrl().length > 0
+}
+
+/** @internal vitest helper — pass null to force snapshot mode, undefined to clear. */
+export function __setApiBaseUrlForTests(url: string | null | undefined): void {
+  apiBaseUrlOverride = url
+  clearApiCache()
+}
+
+export function clearApiCache(): void {
+  responseCache.clear()
 }
 
 function isAbortError(err: unknown): boolean {
@@ -197,30 +240,103 @@ async function resolveLocal<T>(value: T, options?: FetchOptions): Promise<T> {
   return value
 }
 
+async function apiGet<T>(path: string, options?: FetchOptions): Promise<T> {
+  assertNotAborted(options)
+
+  const base = getApiBaseUrl()
+  const url = `${base}${path.startsWith('/') ? path : `/${path}`}`
+  const cached = responseCache.get(url)
+  const now = Date.now()
+  if (cached && cached.expiresAt > now) {
+    return cached.value as T
+  }
+
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  const controller = new AbortController()
+  const onAbort = () => controller.abort()
+  options?.signal?.addEventListener('abort', onAbort)
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs)
+
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+
+    if (response.status === 404) {
+      const body = (await response.json().catch(() => null)) as { detail?: string } | null
+      throw new Error(body?.detail || 'Player not found')
+    }
+
+    if (!response.ok) {
+      throw new Error(`API ${path} failed (${response.status})`)
+    }
+
+    const payload = (await response.json()) as T
+    responseCache.set(url, { expiresAt: now + CACHE_TTL_MS, value: payload })
+    return payload
+  } catch (err) {
+    if (isAbortError(err)) {
+      throw err instanceof DOMException ? err : new DOMException('Aborted', 'AbortError')
+    }
+    throw err
+  } finally {
+    window.clearTimeout(timer)
+    options?.signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+export function fetchHealth(options?: FetchOptions): Promise<HealthResponse> {
+  if (!isRemoteApiEnabled()) {
+    return resolveLocal({ status: 'ok' }, options)
+  }
+  return apiGet<HealthResponse>('/api/health', options)
+}
+
 export function fetchAtpRankings(options?: FetchOptions): Promise<PlayerRankingsResponse> {
-  return resolveLocal(data.atpRankings, options)
+  if (!isRemoteApiEnabled()) {
+    return resolveLocal(data.atpRankings, options)
+  }
+  return apiGet<PlayerRankingsResponse>('/api/rankings/atp', options)
 }
 
 export function fetchWtaRankings(options?: FetchOptions): Promise<PlayerRankingsResponse> {
-  return resolveLocal(data.wtaRankings, options)
+  if (!isRemoteApiEnabled()) {
+    return resolveLocal(data.wtaRankings, options)
+  }
+  return apiGet<PlayerRankingsResponse>('/api/rankings/wta', options)
 }
 
 export function fetchCountryRankings(options?: FetchOptions): Promise<CountryRankingsResponse> {
-  return resolveLocal(data.countryRankings, options)
+  if (!isRemoteApiEnabled()) {
+    return resolveLocal(data.countryRankings, options)
+  }
+  return apiGet<CountryRankingsResponse>('/api/rankings/countries', options)
 }
 
 export function fetchLatestResults(options?: FetchOptions): Promise<TournamentResultsResponse> {
-  return resolveLocal(data.latestResults, options)
+  if (!isRemoteApiEnabled()) {
+    return resolveLocal(data.latestResults, options)
+  }
+  return apiGet<TournamentResultsResponse>('/api/results/latest', options)
 }
 
 export function fetchFinalMatch(options?: FetchOptions): Promise<FinalMatchResponse> {
-  return resolveLocal(data.finalMatch, options)
+  if (!isRemoteApiEnabled()) {
+    return resolveLocal(data.finalMatch, options)
+  }
+  return apiGet<FinalMatchResponse>('/api/match/final', options)
 }
 
 export async function fetchPlayerSeason(
   playerId: number,
   options?: FetchOptions,
 ): Promise<PlayerSeasonResponse> {
+  if (isRemoteApiEnabled()) {
+    return apiGet<PlayerSeasonResponse>(`/api/players/${playerId}/season`, options)
+  }
+
   assertNotAborted(options)
 
   const season = data.playerSeasons[String(playerId)]

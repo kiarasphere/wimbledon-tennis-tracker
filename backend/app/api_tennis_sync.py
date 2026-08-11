@@ -166,40 +166,64 @@ def aggregate_country_standings(atp_standings: list[dict[str, Any]]) -> list[dic
     return result
 
 
+_ROUND_ALIASES = {
+    "final": "Final",
+    "finals": "Final",
+    "semifinal": "Semifinal",
+    "semi-final": "Semifinal",
+    "semi finals": "Semifinal",
+    "semifinals": "Semifinal",
+    "quarterfinal": "Quarterfinal",
+    "quarter-final": "Quarterfinal",
+    "quarter finals": "Quarterfinal",
+    "quarterfinals": "Quarterfinal",
+    "round of 16": "Round of 16",
+    "4th round": "Round of 16",
+    "round of 32": "Round of 32",
+    "3rd round": "Round of 32",
+    "round of 64": "Round of 64",
+    "2nd round": "Round of 64",
+    "round of 128": "Round of 128",
+    "1st round": "Round of 128",
+}
+
+
 def _normalize_round(label: str | None) -> str | None:
+    """Map provider round labels to canonical names.
+
+    Accepts exact values (`Final`) and prefixed live forms such as
+    `ATP Wimbledon - Final` / `… Final` (case-insensitive).
+    """
     if not label:
         return None
     text = label.strip()
     key = text.lower()
-    aliases = {
-        "final": "Final",
-        "finals": "Final",
-        "semifinal": "Semifinal",
-        "semi-final": "Semifinal",
-        "semi finals": "Semifinal",
-        "semifinals": "Semifinal",
-        "quarterfinal": "Quarterfinal",
-        "quarter-final": "Quarterfinal",
-        "quarter finals": "Quarterfinal",
-        "quarterfinals": "Quarterfinal",
-        "round of 16": "Round of 16",
-        "4th round": "Round of 16",
-        "round of 32": "Round of 32",
-        "3rd round": "Round of 32",
-        "round of 64": "Round of 64",
-        "2nd round": "Round of 64",
-        "round of 128": "Round of 128",
-        "1st round": "Round of 128",
-    }
-    if key in aliases:
-        return aliases[key]
+    if key in _ROUND_ALIASES:
+        return _ROUND_ALIASES[key]
+
+    # Prefixed tournament forms: "ATP Wimbledon - Final"
+    if " - " in key:
+        suffix = key.rsplit(" - ", 1)[-1].strip()
+        if suffix in _ROUND_ALIASES:
+            return _ROUND_ALIASES[suffix]
+
+    # Trailing token forms: "… Final", "… Semifinal" (longest match first)
+    for alias_key, canonical in sorted(_ROUND_ALIASES.items(), key=lambda kv: -len(kv[0])):
+        if key.endswith(" " + alias_key):
+            return canonical
+
     return text
+
+
+def _is_final_round(label: str | None) -> bool:
+    return _normalize_round(label) == "Final"
 
 
 def _round_rank(label: str | None) -> int:
     if not label:
         return 99
-    return _ROUND_RANK.get(label.lower(), 50)
+    normalized = _normalize_round(label) or label
+    return _ROUND_RANK.get(normalized.lower(), 50)
 
 
 def discover_wimbledon_tournament(
@@ -331,10 +355,7 @@ def _best_result_for_player(
             elif winner_side and full_name and winner_side == str(full_name).strip().lower():
                 won = True
 
-            reached = "Champion" if won and _round_rank(round_label) <= 1 and (
-                round_label or ""
-            ).lower() in {"final", "finals"} else (round_label if not won else round_label)
-            if won and (round_label or "").lower() in {"final", "finals"}:
+            if won and _is_final_round(round_label):
                 reached = "Champion"
             elif won:
                 # Still in tournament — treat as having reached this round at least.
@@ -498,8 +519,7 @@ def map_final_match(
     standings_by_id = standings_by_id or {}
     final_fixture = None
     for fixture in fixtures:
-        round_label = (fixture.get("tournament_round") or "").strip().lower()
-        if round_label in {"final", "finals"}:
+        if _is_final_round(fixture.get("tournament_round")):
             final_fixture = fixture
             break
     if final_fixture is None:

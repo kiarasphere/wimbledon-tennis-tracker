@@ -6,6 +6,8 @@ import pytest
 from app.api_tennis_client import ApiTennisClient
 from app.api_tennis_sync import (
     TennisSnapshotSync,
+    _is_final_round,
+    _normalize_round,
     aggregate_country_standings,
     build_season_context,
     discover_wimbledon_tournament,
@@ -183,6 +185,16 @@ def test_discover_wimbledon_prefers_atp_singles() -> None:
     assert found["tournament_key"] == "2053"
 
 
+def test_normalize_round_accepts_prefixed_live_labels() -> None:
+    assert _normalize_round("final") == "Final"
+    assert _normalize_round("Finals") == "Final"
+    assert _normalize_round("ATP Wimbledon - Final") == "Final"
+    assert _normalize_round("ATP Wimbledon - Semifinal") == "Semifinal"
+    assert _normalize_round("WTA Wimbledon Final") == "Final"
+    assert _is_final_round("ATP Wimbledon - Final")
+    assert not _is_final_round("ATP Wimbledon - Semifinal")
+
+
 def test_map_tournament_results_and_final_match() -> None:
     standings = {s["player_id"]: s for s in (map_player_standing(r) for r in ATP_STANDINGS)}
     fixtures = [SEMI_FIXTURE, FINAL_FIXTURE]
@@ -200,6 +212,27 @@ def test_map_tournament_results_and_final_match() -> None:
     assert match["stats"]["winner"]["aces"] == 14
     assert match["stats"]["runner_up"]["break_points_saved"] == "2/5"
     assert match["highlights"] == []
+
+
+def test_map_final_match_accepts_prefixed_tournament_round() -> None:
+    """Live api-tennis fixtures use labels like 'ATP Wimbledon - Final'."""
+    standings = {s["player_id"]: s for s in (map_player_standing(r) for r in ATP_STANDINGS)}
+    prefixed_final = {**FINAL_FIXTURE, "tournament_round": "ATP Wimbledon - Final"}
+    prefixed_semi = {**SEMI_FIXTURE, "tournament_round": "ATP Wimbledon - Semifinal"}
+    fixtures = [prefixed_semi, prefixed_final]
+
+    results = map_tournament_results(fixtures, standings_by_id=standings)
+    assert results[0]["round_reached"] == "Champion"
+    assert results[0]["player_id"] == 1900
+    djokovic = next(r for r in results if r["player_id"] == 1907)
+    assert djokovic["round_reached"] == "Semifinal"
+
+    context = build_season_context(TOURNAMENTS[1])
+    match = map_final_match(fixtures, context=context, standings_by_id=standings)
+    assert match is not None
+    FinalMatch.model_validate(match)
+    assert match["winner"]["player_id"] == 1900
+    assert match["runner_up"]["player_id"] == 1901
 
 
 def test_map_player_season_partial_stats() -> None:
