@@ -12,14 +12,18 @@ import {
   mockWtaRankings,
 } from './test/fixtures'
 
-vi.mock('./api', () => ({
-  fetchAtpRankings: vi.fn(),
-  fetchWtaRankings: vi.fn(),
-  fetchCountryRankings: vi.fn(),
-  fetchLatestResults: vi.fn(),
-  fetchFinalMatch: vi.fn(),
-  fetchPlayerSeason: vi.fn(),
-}))
+vi.mock('./api', async () => {
+  const actual = await vi.importActual<typeof import('./api')>('./api')
+  return {
+    ...actual,
+    fetchAtpRankings: vi.fn(),
+    fetchWtaRankings: vi.fn(),
+    fetchCountryRankings: vi.fn(),
+    fetchLatestResults: vi.fn(),
+    fetchFinalMatch: vi.fn(),
+    fetchPlayerSeason: vi.fn(),
+  }
+})
 
 function renderApp(initialPath = '/atp') {
   return render(
@@ -67,5 +71,16 @@ describe('App', () => {
     await user.click(screen.getByRole('link', { name: 'ATP' }))
     expect(await screen.findByRole('heading', { name: 'ATP Rankings' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ATP' })).toHaveClass('active')
+  })
+
+  it('shows player search in the top nav on every route', async () => {
+    const user = userEvent.setup()
+    renderApp('/results')
+
+    expect(await screen.findByLabelText('Search players')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Final' }))
+    expect(await screen.findByRole('heading', { name: 'Wimbledon 2026 Final' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Search players')).toBeInTheDocument()
   })
 })

@@ -1,13 +1,21 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
+  clearPlayerSearchIndex,
   fetchAtpRankings,
   fetchFinalMatch,
   fetchPlayerSeason,
   fetchWtaRankings,
+  getAtpRankings,
+  getPlayerSearchIndex,
+  getWtaRankings,
   isAbortError,
 } from './api'
 
 describe('local snapshot data access', () => {
+  afterEach(() => {
+    clearPlayerSearchIndex()
+  })
+
   it('returns ATP rankings from the hardcoded snapshot', async () => {
     const response = await fetchAtpRankings()
     expect(response.standings.length).toBeGreaterThan(0)
@@ -17,6 +25,25 @@ describe('local snapshot data access', () => {
   it('returns WTA rankings from the hardcoded snapshot', async () => {
     const response = await fetchWtaRankings()
     expect(response.standings[0]?.full_name).toBe('Aryna Sabalenka')
+  })
+
+  it('exposes synchronous ATP/WTA getters for local search', () => {
+    expect(getAtpRankings().standings[0]?.full_name).toBe('Jannik Sinner')
+    expect(getWtaRankings().standings[0]?.full_name).toBe('Aryna Sabalenka')
+  })
+
+  it('builds a shared player search index of resolvable profiles once', () => {
+    const first = getPlayerSearchIndex()
+    const second = getPlayerSearchIndex()
+    expect(first).toBe(second)
+    expect(first.some((p) => p.tour === 'ATP' && p.full_name === 'Jannik Sinner')).toBe(true)
+    expect(first.every((p) => p.tour === 'ATP' || p.tour === 'WTA')).toBe(true)
+  })
+
+  it('omits ranking entries that have no resolvable profile', () => {
+    const index = getPlayerSearchIndex()
+    expect(index.some((p) => p.full_name === 'Aryna Sabalenka')).toBe(false)
+    expect(index.every((p) => p.tour === 'ATP')).toBe(true)
   })
 
   it('returns final match details from the hardcoded snapshot', async () => {
