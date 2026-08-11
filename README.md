@@ -2,9 +2,9 @@
 
 A tennis rankings and results app with **season data as of 15 July 2026**. It shows ATP and WTA rankings, country standings, the latest tournament results, player season profiles, and final match statistics. The current data snapshot covers Wimbledon 2026, but the app is tournament-agnostic — pages render whatever tournament the data provides.
 
-**Frontend-only:** the UI loads data from `frontend/src/data/snapshot.json`. No backend is required to run or deploy the app (including on Vercel).
+**Safe default:** with no `VITE_API_BASE_URL`, the UI loads `frontend/src/data/snapshot.json` (no backend required — including static Vercel demos).
 
-Live refresh from [api-tennis.com](https://api-tennis.com/documentation) is available via a sync script (and an optional FastAPI flag). Default behavior stays on the committed snapshot until you explicitly regenerate it or enable live mode.
+**Live path for Vercel:** set the frontend `VITE_API_BASE_URL` to a FastAPI host that runs with `TENNIS_DATA_SOURCE=live` and `API_TENNIS_KEY`. The UI then calls `/api/rankings/*`, `/api/results/latest`, `/api/players/{id}/season`, `/api/match/final`, and `/api/health`. Live refresh from [api-tennis.com](https://api-tennis.com/documentation) also remains available via the snapshot sync script.
 
 ## Stack
 
@@ -133,23 +133,38 @@ Optional date window overrides: `API_TENNIS_FIXTURE_DATE_START` / `API_TENNIS_FI
 
 **History fields:** `position_start` is derived from provider `movement` when present; `points_start` is set equal to current `points` when prior points history is unavailable (fields remain present for the contract).
 
-## Optional backend
+## Live FastAPI path (Vercel + API host)
 
-The FastAPI app in `backend/` still exposes the same shapes over HTTP for local API experiments. It is not required for the UI.
+### Backend env
+
+Copy `.env.example` → `.env` on the API host (never commit real keys):
+
+| Variable | Purpose |
+|---|---|
+| `API_TENNIS_KEY` | api-tennis.com key (required for live) |
+| `TENNIS_DATA_SOURCE=live` | Serve routes from the sync layer |
+| `API_TENNIS_BASE_URL` | Optional; defaults to `https://api.api-tennis.com/tennis/` |
+| `CORS_ORIGINS` | Comma-separated frontend origins (include your Vercel URL) |
 
 ```bash
 cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --reload --port 8000
+export API_TENNIS_KEY=your_key          # do not commit
+export TENNIS_DATA_SOURCE=live
+export CORS_ORIGINS=https://your-app.vercel.app,http://localhost:5173
+.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-By default (`TENNIS_DATA_SOURCE=snapshot`) routes serve the hardcoded module. To make FastAPI call api-tennis.com at runtime (same sync layer as the script):
+By default (`TENNIS_DATA_SOURCE=snapshot` or unset) routes serve the hardcoded module — no key needed.
+
+### Frontend env
+
+Copy `frontend/.env.example` → `frontend/.env` (or set the var in the Vercel project):
 
 ```bash
-export API_TENNIS_KEY=your_key
-export TENNIS_DATA_SOURCE=live
-.venv/bin/uvicorn app.main:app --reload --port 8000
+# frontend/.env — leave empty for snapshot-only demos
+VITE_API_BASE_URL=https://your-api-host
 ```
 
-Leave `TENNIS_DATA_SOURCE` unset or `snapshot` unless you intentionally want live upstream calls. Full production cutover should wait for an explicit go-ahead after reviewing a regenerated snapshot.
+When `VITE_API_BASE_URL` is unset/empty, the UI keeps using local `snapshot.json`. When set, `frontend/src/api.ts` fetches from that FastAPI origin (in-memory cache; single gateway — pages never call `fetch` directly).

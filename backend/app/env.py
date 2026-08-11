@@ -40,3 +40,22 @@ def tennis_data_source() -> str:
     """Return 'snapshot' (default) or 'live'."""
     value = (get_env("TENNIS_DATA_SOURCE", "snapshot") or "snapshot").strip().lower()
     return value if value in {"snapshot", "live"} else "snapshot"
+
+
+_DEFAULT_CORS_ORIGINS = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+)
+
+
+def cors_origins() -> list[str]:
+    """Allowed browser origins for FastAPI CORS.
+
+    When `CORS_ORIGINS` is set (comma-separated), that list is used as-is so
+    Vercel frontend origins can be configured without code changes. When unset,
+    local Vite defaults are used.
+    """
+    raw = get_env("CORS_ORIGINS")
+    if raw and raw.strip():
+        return [part.strip() for part in raw.split(",") if part.strip()]
+    return list(_DEFAULT_CORS_ORIGINS)

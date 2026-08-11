@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import data_source
+from app.env import cors_origins, load_dotenv
 from app.schemas import (
     CountryRankingsResponse,
     FinalMatchResponse,
@@ -11,16 +12,15 @@ from app.schemas import (
     TournamentResultsResponse,
 )
 
+load_dotenv()
+
 PLAYER_NOT_FOUND = "Player not found"
 
 app = FastAPI(title="Tennis Tracker API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
