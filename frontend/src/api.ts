@@ -172,10 +172,42 @@ export interface HealthResponse {
   status: string
 }
 
+export type SearchHitKind = 'player' | 'page'
+
+export interface SearchHit {
+  kind: SearchHitKind
+  id: string
+  label: string
+  detail: string
+  href: string
+}
+
 export interface FetchOptions {
   signal?: AbortSignal
   timeoutMs?: number
 }
+
+const SEARCH_RESULT_LIMIT = 8
+
+const SEARCHABLE_PAGES: SearchHit[] = [
+  { kind: 'page', id: 'page-atp', label: 'ATP Rankings', detail: 'Page', href: '/atp' },
+  { kind: 'page', id: 'page-wta', label: 'WTA Rankings', detail: 'Page', href: '/wta' },
+  {
+    kind: 'page',
+    id: 'page-countries',
+    label: 'Country Rankings',
+    detail: 'Page',
+    href: '/countries',
+  },
+  {
+    kind: 'page',
+    id: 'page-results',
+    label: 'Wimbledon Results',
+    detail: 'Page',
+    href: '/results',
+  },
+  { kind: 'page', id: 'page-final', label: 'Wimbledon Final', detail: 'Page', href: '/final' },
+]
 
 const DEFAULT_TIMEOUT_MS = 15_000
 const CACHE_TTL_MS = 60_000
@@ -327,6 +359,50 @@ export function fetchFinalMatch(options?: FetchOptions): Promise<FinalMatchRespo
     return resolveLocal(data.finalMatch, options)
   }
   return apiGet<FinalMatchResponse>('/api/match/final', options)
+}
+
+function playerSearchHaystack(standing: PlayerStanding): string {
+  return [standing.full_name, standing.name_acronym, standing.country]
+    .filter((value): value is string => Boolean(value))
+    .join(' ')
+    .toLowerCase()
+}
+
+function toPlayerHit(standing: PlayerStanding, tour: 'ATP' | 'WTA'): SearchHit {
+  return {
+    kind: 'player',
+    id: `${tour.toLowerCase()}-${standing.player_id}`,
+    label: standing.full_name ?? standing.name_acronym ?? `Player ${standing.player_id}`,
+    detail: `${tour} #${standing.position}${standing.country ? ` · ${standing.country}` : ''}`,
+    href: `/players/${standing.player_id}`,
+  }
+}
+
+/** Client-side directory search over cached ATP/WTA rankings plus primary pages. */
+export async function searchDirectory(
+  query: string,
+  options?: FetchOptions,
+): Promise<SearchHit[]> {
+  const needle = query.trim().toLowerCase()
+  if (!needle) {
+    return []
+  }
+
+  const [atp, wta] = await Promise.all([fetchAtpRankings(options), fetchWtaRankings(options)])
+
+  const pageHits = SEARCHABLE_PAGES.filter(
+    (page) => page.label.toLowerCase().includes(needle) || page.detail.toLowerCase().includes(needle),
+  )
+  const playerHits = [
+    ...atp.standings
+      .filter((standing) => playerSearchHaystack(standing).includes(needle))
+      .map((standing) => toPlayerHit(standing, 'ATP')),
+    ...wta.standings
+      .filter((standing) => playerSearchHaystack(standing).includes(needle))
+      .map((standing) => toPlayerHit(standing, 'WTA')),
+  ]
+
+  return [...pageHits, ...playerHits].slice(0, SEARCH_RESULT_LIMIT)
 }
 
 export async function fetchPlayerSeason(

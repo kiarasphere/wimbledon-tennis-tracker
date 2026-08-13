@@ -9,6 +9,7 @@ import {
   fetchWtaRankings,
   isAbortError,
   isRemoteApiEnabled,
+  searchDirectory,
 } from './api'
 
 afterEach(() => {
@@ -62,6 +63,25 @@ describe('local snapshot data access', () => {
   it('throws when the player is unknown', async () => {
     __setApiBaseUrlForTests(null)
     await expect(fetchPlayerSeason(99999)).rejects.toThrow('Player not found')
+  })
+
+  it('searches players and pages from the snapshot directory', async () => {
+    __setApiBaseUrlForTests(null)
+    const sinnerHits = await searchDirectory('sinner')
+    expect(sinnerHits[0]).toMatchObject({
+      kind: 'player',
+      label: 'Jannik Sinner',
+      href: '/players/1',
+    })
+
+    const pageHits = await searchDirectory('wta')
+    expect(pageHits.some((hit) => hit.href === '/wta')).toBe(true)
+    expect(pageHits.every((hit) => hit.kind === 'page' || hit.detail.startsWith('WTA'))).toBe(true)
+  })
+
+  it('returns no directory hits for an empty query', async () => {
+    __setApiBaseUrlForTests(null)
+    await expect(searchDirectory('   ')).resolves.toEqual([])
   })
 
   it('honors AbortSignal for player season requests', async () => {

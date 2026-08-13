@@ -19,6 +19,11 @@ vi.mock('./api', () => ({
   fetchLatestResults: vi.fn(),
   fetchFinalMatch: vi.fn(),
   fetchPlayerSeason: vi.fn(),
+  searchDirectory: vi.fn(),
+  isAbortError: (error: unknown) =>
+    error instanceof DOMException
+      ? error.name === 'AbortError'
+      : error instanceof Error && error.name === 'AbortError',
 }))
 
 function renderApp(initialPath = '/atp') {
@@ -36,6 +41,14 @@ describe('App', () => {
     vi.mocked(api.fetchCountryRankings).mockResolvedValue(mockCountryRankings)
     vi.mocked(api.fetchLatestResults).mockResolvedValue(mockLatestResults)
     vi.mocked(api.fetchFinalMatch).mockResolvedValue(mockFinalMatch)
+    vi.mocked(api.searchDirectory).mockResolvedValue([])
+  })
+
+  it('renders a search bar in the top menu', async () => {
+    renderApp('/atp')
+
+    await screen.findByRole('heading', { name: 'ATP Rankings' })
+    expect(screen.getByRole('combobox', { name: 'Search' })).toBeInTheDocument()
   })
 
   it('redirects / to ATP rankings', async () => {
